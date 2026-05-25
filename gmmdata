@@ -1,0 +1,103 @@
+CREATE TABLE user_class (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    class_id BIGINT NOT NULL,
+
+    CONSTRAINT fk_uc_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id),
+
+    CONSTRAINT fk_uc_class
+        FOREIGN KEY (class_id)
+        REFERENCES classes(class_id)
+);
+
+CREATE TABLE questions (
+    question_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    question_type VARCHAR(20) NOT NULL,
+    question_content TEXT NOT NULL,
+    answer TEXT,
+    score INT NOT NULL
+);
+
+CREATE TABLE assignments (
+    assignment_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    class_id BIGINT NOT NULL,
+    deadline DATETIME NOT NULL,
+
+    CONSTRAINT fk_assignment_class
+        FOREIGN KEY (class_id)
+        REFERENCES classes(class_id)
+);
+
+CREATE TABLE assignment_questions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    assignment_id BIGINT NOT NULL,
+    question_id BIGINT NOT NULL,
+
+    CONSTRAINT fk_aq_assignment
+        FOREIGN KEY (assignment_id)
+        REFERENCES assignments(assignment_id),
+
+    CONSTRAINT fk_aq_question
+        FOREIGN KEY (question_id)
+        REFERENCES questions(question_id)
+);
+
+CREATE TABLE submissions (
+    submission_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    assignment_id BIGINT NOT NULL,
+    student_id BIGINT NOT NULL,
+    status VARCHAR(30) NOT NULL,
+
+    CONSTRAINT fk_submission_assignment
+        FOREIGN KEY (assignment_id)
+        REFERENCES assignments(assignment_id),
+
+    CONSTRAINT fk_submission_student
+        FOREIGN KEY (student_id)
+        REFERENCES users(user_id)
+);
+
+CREATE TABLE submission_answers (
+    answer_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    submission_id BIGINT NOT NULL,
+    question_id BIGINT NOT NULL,
+    answer_content TEXT,
+    score INT DEFAULT 0,
+
+    CONSTRAINT fk_sa_submission
+        FOREIGN KEY (submission_id)
+        REFERENCES submissions(submission_id),
+
+    CONSTRAINT fk_sa_question
+        FOREIGN KEY (question_id)
+        REFERENCES questions(question_id)
+);
+
+CREATE TABLE answer_images (
+    image_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    answer_id BIGINT NOT NULL,
+    image_url VARCHAR(255) NOT NULL,
+
+    CONSTRAINT fk_ai_answer
+        FOREIGN KEY (answer_id)
+        REFERENCES submission_answers(answer_id)
+);
+
+CREATE TABLE reviews (
+    review_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    answer_id BIGINT NOT NULL,
+    reviewer_id BIGINT NOT NULL,
+    score INT NOT NULL,
+    review_comment VARCHAR(255),
+
+    CONSTRAINT fk_review_answer
+        FOREIGN KEY (answer_id)
+        REFERENCES submission_answers(answer_id),
+
+    CONSTRAINT fk_review_user
+        FOREIGN KEY (reviewer_id)
+        REFERENCES users(user_id)
+);
